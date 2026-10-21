@@ -1,0 +1,227 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PPT Builder AI Integration Schema",
+  "type": "object",
+  "properties": {
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "archetype": {
+            "type": "string",
+            "enum": [
+              "Cover",
+              "TitleBody",
+              "Chart",
+              "Closing",
+              "CoverWithImage",
+              "TextAndImage",
+              "TwoColumn",
+              "ThreeColumn",
+              "BeforeAfter",
+              "StepFlow",
+              "Donut",
+              "Quadrant",
+              "PositioningMap",
+              "Timeline",
+              "SWOT",
+              "KeyMetrics",
+              "Table",
+              "TeamProfile"
+            ],
+            "description": "슬라이드 레이아웃의 종류"
+          },
+          "title": {
+            "type": "string",
+            "description": "슬라이드의 메인 제목"
+          },
+          "subtitle": {
+            "type": "string",
+            "description": "슬라이드의 부제목 또는 서브 텍스트"
+          },
+          "image_path": {
+            "type": "string",
+            "description": "슬라이드에 삽입할 이미지 파일 경로"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "슬라이드의 기본 본문 내용(글머리 기호)"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string" },
+                "content": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              },
+              "required": ["title"]
+            },
+            "description": "다중 컬럼 레이아웃(TwoColumn, ThreeColumn)의 컬럼 데이터 목록"
+          },
+          "before": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "content": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            },
+            "required": ["title"],
+            "description": "BeforeAfter 레이아웃의 Before 카드 데이터"
+          },
+          "after": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "content": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            },
+            "required": ["title"],
+            "description": "BeforeAfter 레이아웃의 After 카드 데이터"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string" },
+                "description": { "type": "string" }
+              },
+              "required": ["title"]
+            },
+            "description": "StepFlow 레이아웃의 단계 순서별 데이터"
+          },
+          "donut": {
+            "type": "object",
+            "properties": {
+              "center_text": { "type": "string" },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": { "type": "string" },
+                    "description": { "type": "string" }
+                  },
+                  "required": ["title"]
+                }
+              }
+            },
+            "required": ["items"],
+            "description": "Donut 다이어그램 레이아웃의 데이터"
+          },
+          "quadrant": {
+            "type": "object",
+            "properties": {
+              "q1": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "content": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["title"]
+              },
+              "q2": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "content": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["title"]
+              },
+              "q3": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "content": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["title"]
+              },
+              "q4": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "content": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["title"]
+              }
+            },
+            "required": ["q1", "q2", "q3", "q4"],
+            "description": "Quadrant 2x2 매트릭스 레이아웃의 데이터"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": "string" },
+                "x": { "type": "number", "minimum": -100, "maximum": 100, "description": "X축 위치 (-100 ~ 100)" },
+                "y": { "type": "number", "minimum": -100, "maximum": 100, "description": "Y축 위치 (-100 ~ 100)" },
+                "is_us": { "type": "boolean", "description": "자사 포인트 여부 (강조 렌더링 여부)" }
+              },
+              "required": ["label", "x", "y"]
+            },
+            "description": "PositioningMap 레이아웃의 포인트 목록 데이터"
+          },
+          "chart": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "series": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "values"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "categories",
+              "series"
+            ]
+          }
+        },
+        "required": [
+          "archetype"
+        ]
+      }
+    }
+  },
+  "required": [
+    "slides"
+  ]
+}

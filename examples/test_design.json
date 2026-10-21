@@ -1,0 +1,69 @@
+{
+  "slides": [
+    {
+      "archetype": "Cover",
+      "title": "테마 및 이미지 자동화 빌더 테스트",
+      "subtitle": "W3C 디자인 토큰 연동 및 Cover 크롭 구현 검증"
+    },
+    {
+      "archetype": "CoverWithImage",
+      "title": "전체 화면 이미지 백그라운드",
+      "subtitle": "가독성을 위한 반투명 오버레이 레이아웃",
+      "image_path": "C:/Users/chanp/Desktop/Develop/PPT_Automate/examples/test_image_wide.jpg"
+    },
+    {
+      "archetype": "TitleBody",
+      "title": "동적 테마 전환 결과 분석",
+      "content": [
+        "W3C Design Tokens JSON 스펙에 의한 색상 스위칭 검증",
+        "Light 모드와 Dark 모드에서 각각 텍스트 가독성 최적화 확인",
+        "Pillow 기반 이미지 종횡비 계산 로직 적용 완료"
+      ]
+    },
+    {
+      "archetype": "TextAndImage",
+      "title": "본문 설명과 세로 이미지 배치",
+      "content": [
+        "왼쪽 텍스트 영역: 내용 설명 및 요약 기술",
+        "오른쪽 이미지 영역: 세로가 긴 이미지를 Cover 모드로 크롭 삽입",
+        "이미지 찌그러짐 방지 공식에 따라 완벽한 핏 제공"
+      ],
+      "image_path": "C:/Users/chanp/Desktop/Develop/PPT_Automate/examples/test_image_tall.jpg"
+    },
+    {
+      "archetype": "Chart",
+      "title": "브랜드 차트 컬러 검증",
+      "chart": {
+        "type": "COLUMN",
+        "categories": [
+          "A사",
+          "B사",
+          "C사"
+        ],
+        "series": [
+          {
+            "name": "Primary 실적",
+            "values": [
+              80,
+              95,
+              85
+            ]
+          },
+          {
+            "name": "Secondary 실적",
+            "values": [
+              65,
+              70,
+              75
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "archetype": "Closing",
+      "title": "감사합니다",
+      "subtitle": "Q&A 및 피드백"
+    }
+  ]
+}

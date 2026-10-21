@@ -4,3 +4,50 @@
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+ENV/
+
+# IDEs
+.vscode/
+.idea/
+
+# PPT Automate Outputs (마스터 템플릿 제외하고 examples 하위의 결과물 pptx 제외)
+examples/*.pptx
+temp_output*.pptx
+temp_request*.json
+temp_design_test.json
+
+# Phase 4 테스트 관련
+.pytest_cache/
+htmlcov/
+.coverage
+*.cover
+
+# 임시 테스트 결과물
+examples/phase*_test_output.pptx
+test_phase1_e2e.py
+test_api_conversion.py
+
+# Web Studio (Frontend)
+frontend/node_modules/
+frontend/dist/
+frontend/.env*
+
+# Phase 4 테스트 산출물
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+
+# 기타 임시 파일
+*.log
+.env
+.env.local

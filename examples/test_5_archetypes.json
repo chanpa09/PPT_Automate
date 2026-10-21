@@ -1,0 +1,97 @@
+{
+  "slides": [
+    {
+      "archetype": "Timeline",
+      "title": "Project Timeline",
+      "milestones": [
+        {
+          "year": "2023",
+          "title": "Kickoff",
+          "description": "Start of the project."
+        },
+        {
+          "year": "2024",
+          "title": "Development",
+          "description": "Core features implemented."
+        },
+        {
+          "year": "2025",
+          "title": "Launch",
+          "description": "V1 Released."
+        }
+      ]
+    },
+    {
+      "archetype": "SWOT",
+      "title": "SWOT Analysis",
+      "swot": {
+        "strength": {
+          "items": ["Strong brand", "High quality"]
+        },
+        "weakness": {
+          "items": ["High price", "Low availability"]
+        },
+        "opportunity": {
+          "items": ["New markets", "Partnerships"]
+        },
+        "threat": {
+          "items": ["Competitors", "Regulations"]
+        }
+      }
+    },
+    {
+      "archetype": "KeyMetrics",
+      "title": "Performance Metrics",
+      "metrics": [
+        {
+          "value": "1M+",
+          "title": "Active Users",
+          "description": "Monthly active users globally"
+        },
+        {
+          "value": "99.9%",
+          "title": "Uptime",
+          "description": "Server availability"
+        },
+        {
+          "value": "$50M",
+          "title": "Revenue",
+          "description": "Annual recurring revenue"
+        }
+      ]
+    },
+    {
+      "archetype": "Table",
+      "title": "Feature Comparison",
+      "table": {
+        "headers": ["Feature", "Basic", "Pro", "Enterprise"],
+        "rows": [
+          ["Storage", "10GB", "100GB", "Unlimited"],
+          ["Support", "Email", "24/7", "Dedicated"],
+          ["Users", "1", "5", "Unlimited"]
+        ]
+      }
+    },
+    {
+      "archetype": "TeamProfile",
+      "title": "Core Team",
+      "members": [
+        {
+          "name": "Alice Smith",
+          "role": "CEO",
+          "description": "10 years experience."
+        },
+        {
+          "name": "Bob Jones",
+          "role": "CTO",
+          "description": "Tech lead."
+        },
+        {
+          "name": "Charlie Brown",
+          "role": "Designer",
+          "description": "UI/UX expert."
+        }
+      ]
+    }
+  ]
+}

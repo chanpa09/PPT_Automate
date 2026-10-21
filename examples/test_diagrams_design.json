@@ -1,0 +1,163 @@
+{
+  "slides": [
+    {
+      "archetype": "Cover",
+      "title": "다이어그램 파이프라인 빌드 검증",
+      "subtitle": "고급 다이어그램 자동 배치 및 W3C 토큰 통합 검증"
+    },
+    {
+      "archetype": "TwoColumn",
+      "title": "TwoColumn (2열 카드) 테스트",
+      "columns": [
+        {
+          "title": "A 측면 특징",
+          "content": [
+            "두 행으로 구분된 좌측 본문",
+            "W3C Primary 컬러 매칭 보더 처리"
+          ]
+        },
+        {
+          "title": "B 측면 특징",
+          "content": [
+            "우측 카드의 세부 항목",
+            "W3C Slate 컬러 매칭 보더 처리"
+          ]
+        }
+      ]
+    },
+    {
+      "archetype": "ThreeColumn",
+      "title": "ThreeColumn (3열 카드) 테스트",
+      "columns": [
+        {
+          "title": "단계 1",
+          "content": ["프로세스 1번 데이터", "일관된 폭 분할 배치"]
+        },
+        {
+          "title": "단계 2",
+          "content": ["프로세스 2번 데이터", "텍스트가 자동으로 감싸짐"]
+        },
+        {
+          "title": "단계 3",
+          "content": ["프로세스 3번 데이터", "깔끔한 카드 디자인 구현"]
+        }
+      ]
+    },
+    {
+      "archetype": "BeforeAfter",
+      "title": "BeforeAfter (대비 카드) 테스트",
+      "before": {
+        "title": "Before (수동 도형 배치)",
+        "content": [
+          "도형 좌표 계산의 수동 비효율",
+          "색상 일탈 및 디자인 깨짐 문제"
+        ]
+      },
+      "after": {
+        "title": "After (빌더 자동 연산)",
+        "content": [
+          "1초 내 도형 좌표 수학적 자동 계산",
+          "브랜드 가이드라인 100% 일치"
+        ]
+      }
+    },
+    {
+      "archetype": "StepFlow",
+      "title": "StepFlow (단계 흐름) 테스트",
+      "steps": [
+        {
+          "title": "요구 기획",
+          "description": "다이어그램 명세 획득"
+        },
+        {
+          "title": "스키마 매핑",
+          "description": "JSON 스펙 업데이트"
+        },
+        {
+          "title": "엔진 빌드",
+          "description": "파이썬으로 슬라이드 렌더링"
+        },
+        {
+          "title": "검증 완료",
+          "description": "파이프라인 통과 확인"
+        }
+      ]
+    },
+    {
+      "archetype": "Donut",
+      "title": "Donut (원형 다이어그램) 테스트",
+      "donut": {
+        "center_text": "핵심 목표",
+        "items": [
+          {
+            "title": "전략 1",
+            "description": "W3C 테마 실시간 주입"
+          },
+          {
+            "title": "전략 2",
+            "description": "좌표 자동 분할 배치"
+          },
+          {
+            "title": "전략 3",
+            "description": "에디터 프리뷰 연동"
+          },
+          {
+            "title": "전략 4",
+            "description": "실물 PPTX 안정적 생성"
+          }
+        ]
+      }
+    },
+    {
+      "archetype": "Quadrant",
+      "title": "Quadrant (2x2 매트릭스) 테스트",
+      "quadrant": {
+        "q1": {
+          "title": "기회 요인",
+          "content": ["블루오션 시장", "자동화 도구의 부재"]
+        },
+        "q2": {
+          "title": "강점 요인",
+          "content": ["Vanilla 고성능 스튜디오", "파이썬 강력한 레이아웃"]
+        },
+        "q3": {
+          "title": "위협 요인",
+          "content": ["클라이언트 환경 차이", "의존성 라이브러리 변경"]
+        },
+        "q4": {
+          "title": "약점 요인",
+          "content": ["초기 복잡도", "도형 배치 미세 조정 필요"]
+        }
+      }
+    },
+    {
+      "archetype": "PositioningMap",
+      "title": "PositioningMap (2축 맵) 테스트",
+      "points": [
+        {
+          "label": "자사 솔루션 (Us)",
+          "x": 60,
+          "y": 80,
+          "is_us": true
+        },
+        {
+          "label": "경쟁사 A",
+          "x": -50,
+          "y": 40,
+          "is_us": false
+        },
+        {
+          "label": "경쟁사 B",
+          "x": 20,
+          "y": -70,
+          "is_us": false
+        }
+      ]
+    },
+    {
+      "archetype": "Closing",
+      "title": "검증을 종료합니다",
+      "subtitle": "Q&A 및 피드백 환영"
+    }
+  ]
+}

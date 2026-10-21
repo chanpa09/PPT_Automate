@@ -1,0 +1,73 @@
+{
+  "color": {
+    "primitive": {
+      "brand-primary": {
+        "$value": "#2563EB",
+        "$type": "color"
+      },
+      "brand-secondary": {
+        "$value": "#60A5FA",
+        "$type": "color"
+      },
+      "brand-accent": {
+        "$value": "#FF7333",
+        "$type": "color"
+      },
+      "neutral-900": {
+        "$value": "#0F172A",
+        "$type": "color"
+      },
+      "neutral-0": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "neutral-slate": {
+        "$value": "#475569",
+        "$type": "color"
+      }
+    },
+    "semantic": {
+      "light": {
+        "bg-default": {
+          "$value": "{color.primitive.neutral-0}"
+        },
+        "text-default": {
+          "$value": "{color.primitive.neutral-900}"
+        },
+        "text-muted": {
+          "$value": "{color.primitive.neutral-slate}"
+        },
+        "brand-primary": {
+          "$value": "{color.primitive.brand-primary}"
+        },
+        "brand-secondary": {
+          "$value": "{color.primitive.brand-secondary}"
+        },
+        "brand-accent": {
+          "$value": "{color.primitive.brand-accent}"
+        }
+      },
+      "dark": {
+        "bg-default": {
+          "$value": "{color.primitive.neutral-900}"
+        },
+        "text-default": {
+          "$value": "{color.primitive.neutral-0}"
+        },
+        "text-muted": {
+          "$value": "{color.primitive.neutral-slate}"
+        },
+        "brand-primary": {
+          "$value": "{color.primitive.brand-primary}"
+        },
+        "brand-secondary": {
+          "$value": "{color.primitive.brand-secondary}"
+        },
+        "brand-accent": {
+          "$value": "{color.primitive.brand-accent}"
+        }
+      }
+    }
+  },
+  "mode": "light"
+}

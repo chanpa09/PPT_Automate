@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPT Automate - Integrated PPT Studio</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-app: #060913;
+            --bg-card: #0F1424;
+            --bg-input: #161F33;
+            --border-color: #212F4C;
+            --border-hover: #334975;
+            --text-primary: #F3F4F6;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+            --brand-primary: #3B82F6;
+            --brand-primary-hover: #2563EB;
+            --brand-success: #10B981;
+            --brand-danger: #EF4444;
+            --font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+            --shadow-lg: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Header */
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+            z-index: 10;
+        }
+
+        header .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.025em;
+        }
+
+        header .badge {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60A5FA;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            background-color: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn:hover {
+            border-color: var(--border-hover);
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-hover) 100%);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #F87171;
+        }
+
+        .btn-danger:hover {
+            background: #EF4444;
+            color: white;
+            border-color: #EF4444;
+        }
+
+        /* 3-Pane Main Container */
+        .workspace {
+            display: grid;
+            grid-template-columns: 280px 1fr 340px;
+            flex: 1;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+        }
+
+        /* Common Pane Styles */
+        .pane {
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .pane-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .pane-content {
+            padding: 1rem;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* PANE 1: Slide Navigator (Left) */
+        #pane-navigator {
+            border-right: 1px solid var(--border-color);
+        }
+
+        .slide-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .slide-item {
+            background-color: rgba(23, 32, 51, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            position: relative;
+        }
+
+        .slide-item:hover {
+            border-color: var(--border-hover);
+            background-color: rgba(23, 32, 51, 0.8);
+        }
+
+        .slide-item.active {
+            border-color: var(--brand-primary);
+            background-color: rgba(59, 130, 246, 0.1);
+            box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.2);
+        }
+
+        .slide-index {
+            background-color: var(--bg-input);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .slide-item.active .slide-index {
+            background-color: var(--brand-primary);
+            color: white;
+            border-color: var(--brand-primary);
+        }
+
+        .slide-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .slide-item-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.2rem;
+        }
+
+        .slide-item-archetype {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .slide-item-actions {
+            display: flex;
+            gap: 0.15rem;
+            margin-top: 0.5rem;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .slide-item:hover .slide-item-actions {
+            opacity: 1;
+        }
+
+        .btn-action-mini {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.15rem;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .btn-action-mini:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-input);
+        }
+
+        .btn-action-mini.delete:hover {
+            color: var(--brand-danger);
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        /* PANE 2: Live Editor & Preview (Center) */
+        #pane-editor-preview {
+            background-color: #05070A;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .preview-pane-header {
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .preview-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* 16:9 Aspect Ratio PPT Slide Canvas */
+        .slide-container-shadow {
+            width: 100%;
+            max-width: 860px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            aspect-ratio: 16 / 9;
+        }
+
+        .slide-canvas {
+            width: 100%;
+            height: 100%;
+            background-color: #FFFFFF;
+            color: #0F172A;
+            padding: 3rem;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Slide Archetype layouts (Cover, Body, columns, etc) */
+        .slide-decor-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            width: 100%;
+            background: var(--slide-primary-color);
+        }
+
+        /* Bottom Slide Editor Form */
+        .editor-form-container {
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.6rem 0.8rem;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 80px;
+            line-height: 1.5;
+        }
+
+        select.form-input {
+            cursor: pointer;
+        }
+
+        /* PANE 3: W3C Theme & Config (Right) */
+        #pane-config {
+            border-left: 1px solid var(--border-color);
+            border-right: none;
+        }
+
+        .config-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.25rem;
+        }
+
+        .config-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Toggle Switch */
+        .toggle-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 0.25rem;
+            border-radius: 6px;
+        }
+
+        .toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.45rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .toggle-btn.active {
+            background-color: var(--brand-primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Color Picker Component */
+        .color-picker-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 0.45rem 0.75rem;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+
+        .color-picker-item:focus-within {
+            border-color: var(--brand-primary);
+        }
+
+        .color-picker-item input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            cursor: pointer;
+            background: none;
+        }
+
+        .color-picker-item input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .color-picker-item input[type="color"]::-webkit-color-swatch {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .color-hex-input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+            width: 100%;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        /* Chart Editor specific styling */
+        .chart-series-row {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr auto;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .chart-series-list {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem;
+            border-radius: 6px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        /* Footer Command Area */
+        .command-box {
+            background-color: rgba(11, 15, 25, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.75rem;
+            color: #34D399;
+            white-space: pre-wrap;
+            word-break: break-all;
+            position: relative;
+        }
+
+        .btn-copy {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.65rem;
+            transition: var(--transition);
+        }
+
+        .btn-copy:hover {
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        /* Modal custom alert */
+        .alert-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: #10B981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .alert-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Positioning Map Visual CSS */
+        .positioning-map-area {
+            position: relative;
+            width: 100%;
+            height: 240px;
+            border: 1px dashed rgba(0,0,0,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            background-color: rgba(0, 0, 0, 0.02);
+            margin-top: 1rem;
+        }
+        .map-line-x {
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            width: 90%;
+            height: 2px;
+            transform: translateY(-50%);
+        }
+        .map-line-y {
+            position: absolute;
+            left: 50%;
+            top: 5%;
+            width: 2px;
+            height: 90%;
+            transform: translateX(-50%);
+        }
+        .map-axis-label {
+            position: absolute;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+        .map-point {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            transition: left 0.3s, top 0.3s;
+            z-index: 2;
+        }
+        .map-point-label {
+            position: absolute;
+            font-size: 0.65rem;
+            white-space: nowrap;
+            transform: translate(10px, -50%);
+            pointer-events: none;
+            z-index: 3;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <h1>PPT AUTOMATE</h1>
+            <span class="badge">INTEGRATED PPT STUDIO</span>
+        </div>
+        <div class="header-actions">
+            <input type="file" id="file-design-import" accept=".json" style="display: none;" onchange="importDesignFile(event)">
+            
+            <button class="btn" onclick="document.getElementById('file-design-import').click()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                design.json 가져오기
+            </button>
+            <button class="btn btn-success" onclick="exportDesign()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                design.json 내보내기
+            </button>
+            <button class="btn btn-primary" onclick="exportTheme()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                theme.json 내보내기
+            </button>
+        </div>
+    </header>
+
+    <!-- Workspace -->
+    <div class="workspace">
+
+        <!-- Navigator (Left) -->
+        <div class="pane" id="pane-navigator">
+            <div class="pane-header">
+                <span>슬라이드 구성원</span>
+                <button class="btn btn-action-mini" style="font-size: 0.75rem; border: 1px solid var(--border-color); padding: 0.2rem 0.5rem;" onclick="addNewSlide()">
+                    + 추가
+                </button>
+            </div>
+            <div class="pane-content" style="padding: 0.75rem;">
+                <div class="slide-list" id="slide-list-container"></div>
+            </div>
+        </div>
+
+        <!-- Preview & Editor (Center) -->
+        <div class="pane" id="pane-editor-preview">
+            <div class="preview-pane-header">
+                <span id="current-slide-label" style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">
+                    슬라이드 1 / 1
+                </span>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">
+                    16:9 Wide-Screen
+                </span>
+            </div>
+
+            <!-- 16:9 Canvas Preview -->
+            <div class="preview-area">
+                <div class="slide-container-shadow">
+                    <div class="slide-canvas" id="slide-preview-element"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Slide Editor Forms -->
+            <div class="editor-form-container">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editor-archetype">슬라이드 레이아웃 (Archetype)</label>
+                        <select id="editor-archetype" class="form-input" onchange="updateSelectedSlideField('archetype', this.value)">
+                            <option value="Cover">Cover (표지)</option>
+                            <option value="TitleBody">TitleBody (본문 1컬럼)</option>
+                            <option value="TwoColumn">TwoColumn (본문 2컬럼 카드)</option>
+                            <option value="ThreeColumn">ThreeColumn (본문 3컬럼 카드)</option>
+                            <option value="BeforeAfter">BeforeAfter (비교 대비 카드)</option>
+                            <option value="StepFlow">StepFlow (프로세스 흐름)</option>
+                            <option value="Donut">Donut (도넛 다이어그램)</option>
+                            <option value="Quadrant">Quadrant (2x2 사분면 매트릭스)</option>
+                            <option value="PositioningMap">PositioningMap (2축 포지셔닝 맵)</option>
+                            <option value="CoverWithImage">CoverWithImage (배경 이미지 표지)</option>
+                            <option value="TextAndImage">TextAndImage (텍스트 및 이미지)</option>
+                            <option value="Chart">Chart (차트)</option>
+                            <option value="Closing">Closing (종결 표지)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="group-image-path">
+                        <label for="editor-image-path">이미지 경로 (Image Path)</label>
+                        <input type="text" id="editor-image-path" class="form-input" placeholder="resources/image.png" oninput="updateSelectedSlideField('image_path', this.value)">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group" id="group-title">
+                        <label for="editor-title">메인 제목 (Title)</label>
+                        <input type="text" id="editor-title" class="form-input" placeholder="슬라이드 메인 타이틀을 입력하세요." oninput="updateSelectedSlideField('title', this.value)">
+                    </div>
+                    <div class="form-group" id="group-subtitle">
+                        <label for="editor-subtitle">부제목 (Subtitle)</label>
+                        <input type="text" id="editor-subtitle" class="form-input" placeholder="서브타이틀이나 보조 텍스트를 입력하세요." oninput="updateSelectedSlideField('subtitle', this.value)">
+                    </div>
+                </div>
+
+                <!-- Dynamic Subform Container (Renders dynamic inputs depending on selected archetype) -->
+                <div id="dynamic-subform-container" class="form-group full-width"></div>
+
+                <!-- Chart Editor Subform (Remains fixed template because of structure) -->
+                <div class="form-group full-width" id="group-chart-editor" style="display: none;">
+                    <label style="margin-bottom: 0.5rem; display: block; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem;">차트 데이터 제어</label>
+                    <div class="form-row" style="margin-bottom: 0.75rem;">
+                        <div class="form-group">
+                            <label for="chart-type">차트 타입</label>
+                            <select id="chart-type" class="form-input" onchange="updateChartField('type', this.value)">
+                                <option value="COLUMN">COLUMN (세로 막대형)</option>
+                                <option value="HORIZONTAL BAR">HORIZONTAL BAR (가로 막대형)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="chart-categories">X축 카테고리 (콤마 구분)</label>
+                            <input type="text" id="chart-categories" class="form-input" placeholder="Q1, Q2, Q3, Q4" oninput="updateChartCategories(this.value)">
+                        </div>
+                    </div>
+                    <label style="font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 0.25rem; display: block;">시리즈 목록 (범례명 및 데이터 배열)</label>
+                    <div class="chart-series-list" id="chart-series-list-container"></div>
+                    <button class="btn" style="margin-top: 0.5rem; font-size: 0.75rem; align-self: flex-start; padding: 0.3rem 0.6rem;" onclick="addChartSeries()">+ 시리즈 추가</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theme Config (Right) -->
+        <div class="pane" id="pane-config">
+            <div class="pane-header">
+                <span>테마 및 빌드 제어</span>
+            </div>
+            <div class="pane-content">
+                <div class="config-section">
+                    <span class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="4.22" x2="19.78" y2="5.64"/></svg>
+                        기본 색상 모드 (Base Mode)
+                    </span>
+                    <div class="toggle-group">
+                        <button class="toggle-btn active" id="btn-mode-light" onclick="setThemeMode('light')">LIGHT</button>
+                        <button class="toggle-btn" id="btn-mode-dark" onclick="setThemeMode('dark')">DARK</button>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <span class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        브랜드 팔레트 (Primitive)
+                    </span>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div class="form-group">
+                            <label style="font-size: 0.7rem;">Primary (메인 포인트 컬러)</label>
+                            <div class="color-picker-item">
+                                <input type="color" id="color-primary" value="#2563EB" oninput="updateThemeColor('primary', this.value)">
+                                <input type="text" class="color-hex-input" id="hex-primary" value="#2563EB" onchange="updateThemeColorHex('primary', this.value)">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.7rem;">Secondary (서브 장식 컬러)</label>
+                            <div class="color-picker-item">
+                                <input type="color" id="color-secondary" value="#93C5FD" oninput="updateThemeColor('secondary', this.value)">
+                                <input type="text" class="color-hex-input" id="hex-secondary" value="#93C5FD" onchange="updateThemeColorHex('secondary', this.value)">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 0.7rem;">Accent (특정 내용 강조 컬러)</label>
+                            <div class="color-picker-item">
+                                <input type="color" id="color-accent" value="#FF7333" oninput="updateThemeColor('accent', this.value)">
+                                <input type="text" class="color-hex-input" id="hex-accent" value="#FF7333" onchange="updateThemeColorHex('accent', this.value)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <span class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                        로컬 빌드 명령어
+                    </span>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4;">
+                        설계를 마치고 내보낸 JSON들을 프로젝트에 두고 아래 명령어를 실행하세요.
+                    </p>
+                    <div class="command-box">
+                        <span id="command-text">python src/build_ppt.py -d design.json -c theme.json -o output.pptx</span>
+                        <button class="btn-copy" onclick="copyCommand()">복사</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="alert-toast" id="alert-toast">알림 메시지</div>
+
+    <!-- Studio JS Logic -->
+    <script>
+        // Core States
+        let themeState = {
+            mode: 'light',
+            primitive: {
+                primary: '#2563EB',
+                secondary: '#93C5FD',
+                accent: '#FF7333',
+                'neutral-900': '#0B0F19',
+                'neutral-0': '#FFFFFF',
+                'neutral-slate': '#475569'
+            }
+        };
+
+        let slidesState = [
+            {
+                "archetype": "Cover",
+                "title": "비즈니스 다이어그램 자동 생성",
+                "subtitle": "파이썬 도형 엔진 연계 고급 레이아웃 스튜디오"
+            },
+            {
+                "archetype": "TwoColumn",
+                "title": "Two Column 다목적 카드 레이아웃",
+                "columns": [
+                    { "title": "현황 및 문제점", "content": ["수작업 PPT 작성의 비효율성 발생", "디자인 통일감 저하 및 휴먼 에러 가능성"] },
+                    { "title": "도입 효과", "content": ["W3C 디자인 토큰을 활용한 브랜딩 자동 일치", "도형 배치 자동 연산으로 빠른 작업 전환"] }
+                ]
+            },
+            {
+                "archetype": "BeforeAfter",
+                "title": "Before / After 프로세스 성과 비교",
+                "before": { "title": "Before (수동 작성 환경)", "content": ["작성 시간 평균 4.5시간 소요", "폰트 및 색상 일탈 발생"] },
+                "after": { "title": "After (빌더 자동화 환경)", "content": ["작성 시간 5분 내외 단축 완료", "일관성 100% 보장 및 고품질 유지"] }
+            },
+            {
+                "archetype": "StepFlow",
+                "title": "핵심 구축 4단계 프로세스",
+                "steps": [
+                    { "title": "스키마 정의", "description": "데이터 모델 구조화 설계" },
+                    { "title": "스튜디오 편집", "description": "비주얼 에디터로 내용 튜닝" },
+                    { "title": "도형 자동 생성", "description": "파이썬으로 좌표 배치 연산" },
+                    { "title": "최종 PPTX 출력", "description": "마스터 템플릿 결합 배포" }
+                ]
+            },
+            {
+                "archetype": "Donut",
+                "title": "3대 핵심 추진 전략 가치",
+                "donut": {
+                    "center_text": "핵심 가치",
+                    "items": [
+                        { "title": "일관성 (Consistency)", "description": "전체 문서 브랜드 동기화" },
+                        { "title": "생산성 (Productivity)", "description": "텍스트 입력 즉시 빌드 완료" },
+                        { "title": "확장성 (Scalability)", "description": "도형 레이아웃의 자유로운 확장" }
+                    ]
+                }
+            },
+            {
+                "archetype": "Quadrant",
+                "title": "시장 분석 2x2 매트릭스",
+                "quadrant": {
+                    "q1": { "title": "틈새 시장 (Niche)", "content": ["적은 리소스 투입", "독점적 지위 확보"] },
+                    "q2": { "title": "핵심 전장 (Core Battlefield)", "content": ["자사 역량 집중", "마케팅 공세 전개"] },
+                    "q3": { "title": "관망 영역 (Watch Out)", "content": ["경쟁사 진입 모니터링", "현금 흐름 유지"] },
+                    "q4": { "title": "우회 영역 (Alternative)", "content": ["대안 서비스 모색", "파트너십 체결"] }
+                }
+            },
+            {
+                "archetype": "PositioningMap",
+                "title": "경쟁사 포지셔닝 맵",
+                "points": [
+                    { "label": "자사 서비스 (Us)", "x": 65, "y": 70, "is_us": true },
+                    { "label": "경쟁사 Alpha", "x": -30, "y": 45, "is_us": false },
+                    { "label": "경쟁사 Beta", "x": 10, "y": -60, "is_us": false },
+                    { "label": "신규 진입사", "x": -70, "y": -20, "is_us": false }
+                ]
+            },
+            {
+                "archetype": "Closing",
+                "title": "Q&A 및 발표를 마칩니다.",
+                "subtitle": "질문 있으시면 자유롭게 말씀해 주십시오."
+            }
+        ];
+
+        let selectedSlideIndex = 0;
+
+        function showToast(message) {
+            const toast = document.getElementById('alert-toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSlideList();
+            selectSlide(0);
+            updateThemeFormElements();
+        });
+
+        // Left Navigator
+        function renderSlideList() {
+            const container = document.getElementById('slide-list-container');
+            container.innerHTML = '';
+            slidesState.forEach((slide, idx) => {
+                const item = document.createElement('div');
+                item.className = `slide-item ${idx === selectedSlideIndex ? 'active' : ''}`;
+                item.onclick = () => selectSlide(idx);
+                item.innerHTML = `
+                    <div class="slide-index">${idx + 1}</div>
+                    <div class="slide-info">
+                        <div class="slide-item-title">${slide.title || '(제목 없음)'}</div>
+                        <div class="slide-item-archetype">${slide.archetype}</div>
+                        <div class="slide-item-actions" onclick="event.stopPropagation()">
+                            <button class="btn-action-mini" onclick="moveSlide(${idx}, -1)">▲</button>
+                            <button class="btn-action-mini" onclick="moveSlide(${idx}, 1)">▼</button>
+                            <button class="btn-action-mini delete" onclick="deleteSlide(${idx})">✕</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Selection
+        function selectSlide(idx) {
+            if (idx < 0 || idx >= slidesState.length) return;
+            selectedSlideIndex = idx;
+
+            document.querySelectorAll('.slide-item').forEach((item, i) => {
+                item.classList.toggle('active', i === idx);
+            });
+            document.getElementById('current-slide-label').textContent = `슬라이드 ${idx + 1} / ${slidesState.length}`;
+
+            const slide = slidesState[idx];
+            document.getElementById('editor-archetype').value = slide.archetype;
+            document.getElementById('editor-title').value = slide.title || '';
+            document.getElementById('editor-subtitle').value = slide.subtitle || '';
+            document.getElementById('editor-image-path').value = slide.image_path || '';
+
+            toggleFormGroups(slide.archetype);
+
+            if (slide.archetype === 'Chart') {
+                populateChartForm(slide);
+            }
+            renderLivePreview();
+        }
+
+        // Form Visibility & Subforms Rendering
+        function toggleFormGroups(archetype) {
+            const subformContainer = document.getElementById('dynamic-subform-container');
+            subformContainer.innerHTML = '';
+
+            const showTitle = !['Closing'].includes(archetype);
+            const showSubtitle = ['Cover', 'Closing', 'CoverWithImage'].includes(archetype);
+            const showImagePath = ['CoverWithImage', 'TextAndImage'].includes(archetype);
+            
+            document.getElementById('group-title').style.display = showTitle ? 'flex' : 'none';
+            document.getElementById('group-subtitle').style.display = showSubtitle ? 'flex' : 'none';
+            document.getElementById('group-image-path').style.display = showImagePath ? 'flex' : 'none';
+            document.getElementById('group-chart-editor').style.display = archetype === 'Chart' ? 'block' : 'none';
+
+            const slide = slidesState[selectedSlideIndex];
+
+            if (['TitleBody', 'TextAndImage'].includes(archetype)) {
+                subformContainer.innerHTML = `
+                    <div class="form-group full-width">
+                        <label>본문 불릿 목록 (한 줄에 한 항목)</label>
+                        <textarea class="form-input" style="min-height: 100px;" oninput="updateSelectedSlideContent(this.value)">${(slide.content || []).join('\n')}</textarea>
+                    </div>
+                `;
+            } else if (['TwoColumn', 'ThreeColumn'].includes(archetype)) {
+                const colCount = archetype === 'TwoColumn' ? 2 : 3;
+                if (!slide.columns || slide.columns.length < colCount) {
+                    slide.columns = Array.from({length: colCount}, (_, i) => slide.columns && slide.columns[i] ? slide.columns[i] : {title: `컬럼 ${i+1}`, content: [`내용 ${i+1}`]});
+                }
+                let colsHtml = '';
+                for (let i = 0; i < colCount; i++) {
+                    const col = slide.columns[i];
+                    colsHtml += `
+                        <div style="border: 1px solid var(--border-color); padding: 0.75rem; border-radius: 6px; display:flex; flex-direction:column; gap:0.5rem;">
+                            <label style="font-size:0.75rem; font-weight:bold; color:var(--brand-primary)">컬럼 ${i+1} 타이틀</label>
+                            <input type="text" class="form-input" value="${col.title || ''}" oninput="updateColumnField(${i}, 'title', this.value)">
+                            <label style="font-size:0.7rem;">내용 (엔터 구분)</label>
+                            <textarea class="form-input" style="min-height:80px;" oninput="updateColumnContent(${i}, this.value)">${(col.content || []).join('\n')}</textarea>
+                        </div>
+                    `;
+                }
+                subformContainer.innerHTML = `<div style="display:grid; grid-template-columns: repeat(${colCount}, 1fr); gap:1rem; width:100%;">${colsHtml}</div>`;
+            } else if (archetype === 'BeforeAfter') {
+                if (!slide.before) slide.before = {title: 'Before (문제점)', content: ['수정 전 상태']};
+                if (!slide.after) slide.after = {title: 'After (해결책)', content: ['수정 후 상태']};
+                subformContainer.innerHTML = `
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem; width:100%;">
+                        <div style="border: 1px solid var(--border-color); padding: 0.75rem; border-radius: 6px; display:flex; flex-direction:column; gap:0.5rem;">
+                            <label style="color:#EF4444; font-size:0.75rem; font-weight:bold;">BEFORE 카드 타이틀</label>
+                            <input type="text" class="form-input" value="${slide.before.title || ''}" oninput="updateBeforeAfterField('before', 'title', this.value)">
+                            <label style="font-size:0.7rem;">내용 (엔터 구분)</label>
+                            <textarea class="form-input" style="min-height:80px;" oninput="updateBeforeAfterContent('before', this.value)">${(slide.before.content || []).join('\n')}</textarea>
+                        </div>
+                        <div style="border: 1px solid var(--border-color); padding: 0.75rem; border-radius: 6px; display:flex; flex-direction:column; gap:0.5rem;">
+                            <label style="color:#10B981; font-size:0.75rem; font-weight:bold;">AFTER 카드 타이틀</label>
+                            <input type="text" class="form-input" value="${slide.after.title || ''}" oninput="updateBeforeAfterField('after', 'title', this.value)">
+                            <label style="font-size:0.7rem;">내용 (엔터 구분)</label>
+                            <textarea class="form-input" style="min-height:80px;" oninput="updateBeforeAfterContent('after', this.value)">${(slide.after.content || []).join('\n')}</textarea>
+                        </div>
+                    </div>
+                `;
+            } else if (archetype === 'StepFlow') {
+                if (!slide.steps) {
+                    slide.steps = [{title: '1단계', description: '단계 내용 1'}];
+                }
+                let stepsHtml = '';
+                slide.steps.forEach((step, i) => {
+                    stepsHtml += `
+                        <div style="display:flex; gap:0.5rem; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:0.5rem; margin-bottom:0.5rem;">
+                            <span style="font-size:0.75rem; font-weight:bold; color:var(--text-secondary); width:20px;">0${i+1}</span>
+                            <input type="text" class="form-input" style="flex:1;" value="${step.title || ''}" placeholder="단계명" oninput="updateStepField(${i}, 'title', this.value)">
+                            <input type="text" class="form-input" style="flex:2;" value="${step.description || ''}" placeholder="단계 요약 설명" oninput="updateStepField(${i}, 'description', this.value)">
+                            <button class="btn btn-action-mini delete" style="padding:0.4rem;" onclick="deleteStepItem(${i})">✕</button>
+                        </div>
+                    `;
+                });
+                subformContainer.innerHTML = `
+                    <div style="width:100%;">
+                        <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); margin-bottom:0.4rem; display:block;">단계 리스트 (가로 순서 배치, 최대 4단계)</label>
+                        <div style="background:var(--bg-input); padding:0.75rem; border-radius:6px; border:1px solid var(--border-color);">
+                            ${stepsHtml}
+                            <button class="btn" style="margin-top:0.5rem; font-size:0.75rem; padding:0.3rem 0.6rem;" onclick="addStepItem()">+ 단계 추가</button>
+                        </div>
+                    </div>
+                `;
+            } else if (archetype === 'Donut') {
+                if (!slide.donut) {
+                    slide.donut = { center_text: '핵심', items: [{title: '특징 1', description: '상세 1'}] };
+                }
+                let donutHtml = '';
+                slide.donut.items.forEach((item, i) => {
+                    donutHtml += `
+                        <div style="display:flex; gap:0.5rem; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:0.4rem; margin-bottom:0.4rem;">
+                            <span style="font-size:0.7rem; font-weight:bold; color:var(--brand-primary); width:40px;"># ${i+1}</span>
+                            <input type="text" class="form-input" style="flex:1;" value="${item.title || ''}" placeholder="타이틀" oninput="updateDonutItem(${i}, 'title', this.value)">
+                            <input type="text" class="form-input" style="flex:2;" value="${item.description || ''}" placeholder="설명" oninput="updateDonutItem(${i}, 'description', this.value)">
+                            <button class="btn btn-action-mini delete" style="padding:0.4rem;" onclick="deleteDonutItem(${i})">✕</button>
+                        </div>
+                    `;
+                });
+                subformContainer.innerHTML = `
+                    <div style="display:grid; grid-template-columns: 1fr 2fr; gap:1rem; width:100%;">
+                        <div style="border: 1px solid var(--border-color); padding: 0.75rem; border-radius: 6px; display:flex; flex-direction:column; gap:0.5rem;">
+                            <label>중앙 핵심 원형 텍스트</label>
+                            <input type="text" class="form-input" value="${slide.donut.center_text || ''}" oninput="updateDonutCenterText(this.value)">
+                        </div>
+                        <div style="border: 1px solid var(--border-color); padding: 0.75rem; border-radius: 6px; display:flex; flex-direction:column; gap:0.5rem;">
+                            <label>외곽 아이템 목록 (최대 4개)</label>
+                            <div style="background:var(--bg-input); padding:0.5rem; border-radius:6px;">
+                                ${donutHtml}
+                                <button class="btn" style="margin-top:0.5rem; font-size:0.75rem; padding:0.3rem 0.6rem;" onclick="addDonutItem()">+ 요소 추가</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (archetype === 'Quadrant') {
+                if (!slide.quadrant) {
+                    slide.quadrant = {
+                        q1: {title: '분면 1', content: []},
+                        q2: {title: '분면 2', content: []},
+                        q3: {title: '분면 3', content: []},
+                        q4: {title: '분면 4', content: []}
+                    };
+                }
+                let qHtml = '';
+                ['q1', 'q2', 'q3', 'q4'].forEach((key, idx) => {
+                    const qCell = slide.quadrant[key] || {title: `사분면 ${idx+1}`, content: []};
+                    qHtml += `
+                        <div style="border:1px solid var(--border-color); padding:0.5rem; border-radius:6px; display:flex; flex-direction:column; gap:0.4rem;">
+                            <label style="font-size:0.7rem; font-weight:bold; color:var(--text-secondary)">Q${idx+1} 타이틀</label>
+                            <input type="text" class="form-input" style="padding:0.4rem;" value="${qCell.title || ''}" oninput="updateQuadrantField('${key}', 'title', this.value)">
+                            <label style="font-size:0.65rem;">내용 (엔터 구분)</label>
+                            <textarea class="form-input" style="min-height:50px; padding:0.4rem;" oninput="updateQuadrantContent('${key}', this.value)">${(qCell.content || []).join('\n')}</textarea>
+                        </div>
+                    `;
+                });
+                subformContainer.innerHTML = `<div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:0.75rem; width:100%;">${qHtml}</div>`;
+            } else if (archetype === 'PositioningMap') {
+                if (!slide.points) {
+                    slide.points = [];
+                }
+                let ptsHtml = '';
+                slide.points.forEach((pt, i) => {
+                    ptsHtml += `
+                        <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap:0.5rem; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:0.4rem; margin-bottom:0.4rem;">
+                            <input type="text" class="form-input" style="padding:0.4rem;" value="${pt.label || ''}" placeholder="점 라벨명" oninput="updatePointField(${i}, 'label', this.value)">
+                            <input type="number" class="form-input" style="padding:0.4rem;" value="${pt.x || 0}" min="-100" max="100" placeholder="X" oninput="updatePointField(${i}, 'x', parseInt(this.value)||0)">
+                            <input type="number" class="form-input" style="padding:0.4rem;" value="${pt.y || 0}" min="-100" max="100" placeholder="Y" oninput="updatePointField(${i}, 'y', parseInt(this.value)||0)">
+                            <label style="font-size:0.7rem; display:flex; align-items:center; gap:0.25rem; justify-content:center;">
+                                <input type="checkbox" ${pt.is_us ? 'checked' : ''} onchange="updatePointField(${i}, 'is_us', this.checked)"> 자사
+                            </label>
+                            <button class="btn btn-action-mini delete" style="padding:0.4rem;" onclick="deletePointItem(${i})">✕</button>
+                        </div>
+                    `;
+                });
+                subformContainer.innerHTML = `
+                    <div style="width:100%;">
+                        <label style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); margin-bottom:0.4rem; display:block;">포지셔닝 포인트 (-100 ~ 100 좌표 변환)</label>
+                        <div style="background:var(--bg-input); padding:0.75rem; border-radius:6px; border:1px solid var(--border-color);">
+                            <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap:0.5rem; font-size:0.65rem; color:var(--text-muted); font-weight:bold; margin-bottom:0.25rem; text-align:center;">
+                                <div>라벨명</div>
+                                <div>X (-100~100)</div>
+                                <div>Y (-100~100)</div>
+                                <div>자사</div>
+                                <div>삭제</div>
+                            </div>
+                            ${ptsHtml}
+                            <button class="btn" style="margin-top:0.5rem; font-size:0.75rem; padding:0.3rem 0.6rem;" onclick="addPointItem()">+ 포인트 추가</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Subform Field Update interactions
+        function updateColumnField(cIdx, field, val) {
+            const slide = slidesState[selectedSlideIndex];
+            if (!slide.columns[cIdx]) slide.columns[cIdx] = {title: '', content: []};
+            slide.columns[cIdx][field] = val;
+            renderLivePreview();
+            renderSlideList();
+        }
+        function updateColumnContent(cIdx, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.columns[cIdx].content = val.split('\n').filter(line => line.trim() !== '');
+            renderLivePreview();
+        }
+        function updateBeforeAfterField(side, field, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide[side][field] = val;
+            renderLivePreview();
+        }
+        function updateBeforeAfterContent(side, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide[side].content = val.split('\n').filter(line => line.trim() !== '');
+            renderLivePreview();
+        }
+        function updateStepField(sIdx, field, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.steps[sIdx][field] = val;
+            renderLivePreview();
+        }
+        function addStepItem() {
+            const slide = slidesState[selectedSlideIndex];
+            if (slide.steps.length >= 4) {
+                showToast('프로세스 단계는 최대 4단계까지만 가능합니다.');
+                return;
+            }
+            slide.steps.push({title: '신규 단계', description: '요약 설명'});
+            toggleFormGroups(slide.archetype);
+            renderLivePreview();
+        }
+        function deleteStepItem(sIdx) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.steps.splice(sIdx, 1);
+            toggleFormGroups(slide.archetype);
+            renderLivePreview();
+        }
+        function updateDonutCenterText(val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.donut.center_text = val;
+            renderLivePreview();
+        }
+        function updateDonutItem(iIdx, field, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.donut.items[iIdx][field] = val;
+            renderLivePreview();
+        }
+        function addDonutItem() {
+            const slide = slidesState[selectedSlideIndex];
+            if (slide.donut.items.length >= 4) {
+                showToast('도넛 외곽 요소는 최대 4개까지만 가능합니다.');
+                return;
+            }
+            slide.donut.items.push({title: '새 요소', description: '상세 설명'});
+            toggleFormGroups(slide.archetype);
+            renderLivePreview();
+        }
+        function deleteDonutItem(iIdx) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.donut.items.splice(iIdx, 1);
+            toggleFormGroups(slide.archetype);
+            renderLivePreview();
+        }
+        function updateQuadrantField(key, field, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.quadrant[key][field] = val;
+            renderLivePreview();
+        }
+        function updateQuadrantContent(key, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.quadrant[key].content = val.split('\n').filter(line => line.trim() !== '');
+            renderLivePreview();
+        }
+        function updatePointField(pIdx, field, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.points[pIdx][field] = val;
+            renderLivePreview();
+        }
+        function addPointItem() {
+            const slide = slidesState[selectedSlideIndex];
+            slide.points.push({label: '포인트', x: 0, y: 0, is_us: false});
+            toggleFormGroups(slide.archetype);
+            renderLivePreview();
+        }
+        function deletePointItem(pIdx) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.points.splice(pIdx, 1);
+            toggleFormGroups(slide.archetype);
+            renderLivePreview();
+        }
+
+        // Nav controls
+        function addNewSlide() {
+            slidesState.push({
+                "archetype": "TitleBody",
+                "title": "새 슬라이드 제목",
+                "content": ["본문 내용을 입력해 주세요."]
+            });
+            selectedSlideIndex = slidesState.length - 1;
+            renderSlideList();
+            selectSlide(selectedSlideIndex);
+            showToast('새 슬라이드가 추가되었습니다.');
+        }
+
+        function deleteSlide(idx) {
+            if (slidesState.length <= 1) {
+                showToast('최소 1장의 슬라이드는 보유해야 합니다.');
+                return;
+            }
+            slidesState.splice(idx, 1);
+            if (selectedSlideIndex >= slidesState.length) {
+                selectedSlideIndex = slidesState.length - 1;
+            }
+            renderSlideList();
+            selectSlide(selectedSlideIndex);
+            showToast('슬라이드가 삭제되었습니다.');
+        }
+
+        function moveSlide(idx, dir) {
+            const target = idx + dir;
+            if (target < 0 || target >= slidesState.length) return;
+            const temp = slidesState[idx];
+            slidesState[idx] = slidesState[target];
+            slidesState[target] = temp;
+            
+            if (selectedSlideIndex === idx) selectedSlideIndex = target;
+            else if (selectedSlideIndex === target) selectedSlideIndex = idx;
+
+            renderSlideList();
+            selectSlide(selectedSlideIndex);
+        }
+
+        function updateSelectedSlideField(field, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide[field] = val;
+
+            if (field === 'archetype') {
+                // Initialize default archetype structure if missing
+                if (['TwoColumn', 'ThreeColumn'].includes(val) && !slide.columns) {
+                    const count = val === 'TwoColumn' ? 2 : 3;
+                    slide.columns = Array.from({length: count}, (_, i) => ({title: `컬럼 ${i+1}`, content: [`특징 ${i+1}`]}));
+                }
+                if (val === 'BeforeAfter' && !slide.before) {
+                    slide.before = {title: 'Before', content: ['기존 문제']};
+                    slide.after = {title: 'After', content: ['개선 성과']};
+                }
+                if (val === 'StepFlow' && !slide.steps) {
+                    slide.steps = [{title: '1단계 기획', description: '기획안 수립'}];
+                }
+                if (val === 'Donut' && !slide.donut) {
+                    slide.donut = {center_text: '핵심', items: [{title: '특징 1', description: '설명 1'}]};
+                }
+                if (val === 'Quadrant' && !slide.quadrant) {
+                    slide.quadrant = {
+                        q1: {title: 'I. 신속성', content: ['빠른 대처']},
+                        q2: {title: 'II. 정확성', content: ['정교한 좌표']},
+                        q3: {title: 'III. 유연성', content: ['스키마 지원']},
+                        q4: {title: 'IV. 안정성', content: ['무오류 빌드']}
+                    };
+                }
+                if (val === 'PositioningMap' && !slide.points) {
+                    slide.points = [{label: '우리 서비스', x: 50, y: 50, is_us: true}];
+                }
+                toggleFormGroups(val);
+            }
+
+            renderSlideList();
+            renderLivePreview();
+        }
+
+        function updateSelectedSlideContent(text) {
+            slidesState[selectedSlideIndex].content = text.split('\n').filter(line => line.trim() !== '');
+            renderLivePreview();
+        }
+
+        // Chart subform populate
+        function populateChartForm(slide) {
+            if (!slide.chart) return;
+            document.getElementById('chart-type').value = slide.chart.type || 'COLUMN';
+            document.getElementById('chart-categories').value = (slide.chart.categories || []).join(', ');
+            renderChartSeriesForm(slide.chart.series || []);
+        }
+        function renderChartSeriesForm(seriesList) {
+            const container = document.getElementById('chart-series-list-container');
+            container.innerHTML = '';
+            seriesList.forEach((s, idx) => {
+                const row = document.createElement('div');
+                row.className = 'chart-series-row';
+                row.innerHTML = `
+                    <input type="text" class="form-input" style="padding:0.4rem;" value="${s.name}" placeholder="시리즈명" oninput="updateSeriesField(${idx}, 'name', this.value)">
+                    <input type="text" class="form-input" style="padding:0.4rem;" value="${(s.values || []).join(', ')}" placeholder="값(콤마)" oninput="updateSeriesValues(${idx}, this.value)">
+                    <button class="btn btn-action-mini delete" style="padding:0.35rem;" onclick="deleteChartSeries(${idx})">✕</button>
+                `;
+                container.appendChild(row);
+            });
+        }
+        function updateChartField(field, val) {
+            const slide = slidesState[selectedSlideIndex];
+            if (!slide.chart) return;
+            slide.chart[field] = val;
+            renderLivePreview();
+        }
+        function updateChartCategories(val) {
+            const slide = slidesState[selectedSlideIndex];
+            if (!slide.chart) return;
+            slide.chart.categories = val.split(',').map(c => c.trim()).filter(c => c !== '');
+            renderLivePreview();
+        }
+        function updateSeriesField(sIdx, field, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.chart.series[sIdx][field] = val;
+            renderLivePreview();
+        }
+        function updateSeriesValues(sIdx, val) {
+            const slide = slidesState[selectedSlideIndex];
+            slide.chart.series[sIdx].values = val.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+            renderLivePreview();
+        }
+        function addChartSeries() {
+            const slide = slidesState[selectedSlideIndex];
+            if (!slide.chart) return;
+            if (!slide.chart.series) slide.chart.series = [];
+            const count = slide.chart.categories ? slide.chart.categories.length : 3;
+            slide.chart.series.push({
+                name: `시리즈 ${slide.chart.series.length + 1}`,
+                values: Array(count).fill(50)
+            });
+            renderChartSeriesForm(slide.chart.series);
+            renderLivePreview();
+        }
+        function deleteChartSeries(sIdx) {
+            slidesState[selectedSlideIndex].chart.series.splice(sIdx, 1);
+            renderChartSeriesForm(slidesState[selectedSlideIndex].chart.series);
+            renderLivePreview();
+        }
+
+        // Theme control
+        function updateThemeFormElements() {
+            document.getElementById('btn-mode-light').classList.toggle('active', themeState.mode === 'light');
+            document.getElementById('btn-mode-dark').classList.toggle('active', themeState.mode === 'dark');
+
+            document.getElementById('color-primary').value = themeState.primitive.primary;
+            document.getElementById('hex-primary').value = themeState.primitive.primary.toUpperCase();
+
+            document.getElementById('color-secondary').value = themeState.primitive.secondary;
+            document.getElementById('hex-secondary').value = themeState.primitive.secondary.toUpperCase();
+
+            document.getElementById('color-accent').value = themeState.primitive.accent;
+            document.getElementById('hex-accent').value = themeState.primitive.accent.toUpperCase();
+        }
+        function setThemeMode(mode) {
+            themeState.mode = mode;
+            updateThemeFormElements();
+            renderLivePreview();
+            showToast(`테마가 ${mode.toUpperCase()}로 변경되었습니다.`);
+        }
+        function updateThemeColor(type, value) {
+            themeState.primitive[type] = value;
+            document.getElementById(`hex-${type}`).value = value.toUpperCase();
+            renderLivePreview();
+        }
+        function updateThemeColorHex(type, value) {
+            if (/^#[0-9A-F]{6}$/i.test(value)) {
+                themeState.primitive[type] = value;
+                document.getElementById(`color-${type}`).value = value;
+                renderLivePreview();
+            }
+        }
+
+        // LIVE PREVIEW 16:9 RENDERING (HTML/CSS)
+        function renderLivePreview() {
+            const canvas = document.getElementById('slide-preview-element');
+            const slide = slidesState[selectedSlideIndex];
+            if (!slide) return;
+
+            canvas.className = 'slide-canvas';
+            canvas.style.backgroundColor = '';
+            canvas.style.color = '';
+            canvas.style.backgroundImage = '';
+
+            const bgDefault = themeState.mode === 'light' ? themeState.primitive['neutral-0'] : themeState.primitive['neutral-900'];
+            const textDefault = themeState.mode === 'light' ? themeState.primitive['neutral-900'] : themeState.primitive['neutral-0'];
+            const textMuted = themeState.mode === 'light' ? themeState.primitive['neutral-slate'] : '#94A3B8';
+
+            canvas.style.backgroundColor = bgDefault;
+            canvas.style.color = textDefault;
+            canvas.style.setProperty('--slide-primary-color', themeState.primitive.primary);
+            canvas.style.setProperty('--slide-muted-color', textMuted);
+
+            let html = '';
+
+            // Common Title header
+            const titleHeaderHtml = slide.title ? `
+                <div style="width:100%; border-bottom:2px solid ${themeState.mode==='light'?'#E2E8F0':'rgba(255,255,255,0.15)'}; padding-bottom:0.5rem; margin-bottom:0.75rem; text-align:left;">
+                    <h2 style="font-size:1.8rem; font-weight:800; color:${textDefault};">${slide.title}</h2>
+                </div>
+            ` : '';
+
+            switch(slide.archetype) {
+                case 'Cover':
+                    canvas.classList.add('cover');
+                    html = `
+                        <div style="z-index: 2; text-align:center;">
+                            <h2 style="font-size:2.8rem; font-weight:800; line-height:1.25; margin-bottom:0.75rem; color:${textDefault}">${slide.title || '슬라이드 제목'}</h2>
+                            <p style="font-size:1.25rem; font-weight:600; color:${themeState.primitive.primary}">${slide.subtitle || '부제목'}</p>
+                        </div>
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+                case 'TitleBody':
+                    canvas.classList.add('titlebody');
+                    const bullets = (slide.content || []).map(b => `<li style="color:${textDefault}">${b}</li>`).join('');
+                    html = `
+                        ${titleHeaderHtml}
+                        <ul class="slide-content">${bullets || `<li style="color:${textMuted}">내용을 입력하세요.</li>`}</ul>
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+                case 'TwoColumn':
+                case 'ThreeColumn':
+                    const colCount = slide.archetype === 'TwoColumn' ? 2 : 3;
+                    const cols = slide.columns || [];
+                    let colsHtml = '';
+                    for (let i = 0; i < colCount; i++) {
+                        const col = cols[i] || {title: `컬럼 ${i+1}`, content: []};
+                        const bullets = (col.content || []).map(b => `<li style="font-size:0.75rem; margin-bottom:0.25rem; list-style-type:none; position:relative; padding-left:0.75rem; color:${textDefault}"><span style="position:absolute; left:0; color:${themeState.primitive.primary}">•</span>${b}</li>`).join('');
+                        
+                        const cardBg = themeState.mode === 'dark' ? 'rgba(255,255,255,0.04)' : '#F3F4F6';
+                        const cardBorder = i === 0 ? themeState.primitive.primary : themeState.primitive.accent;
+
+                        colsHtml += `
+                            <div style="background:${cardBg}; border:1.5px solid ${cardBorder}; border-radius:8px; padding:0.75rem; flex:1; height:100%; display:flex; flex-direction:column; gap:0.5rem;">
+                                <h4 style="font-size:0.95rem; font-weight:800; color:${textDefault}; border-bottom:1px solid rgba(0,0,0,0.05); padding-bottom:0.25rem;">${col.title}</h4>
+                                <ul style="margin:0; padding:0;">${bullets || '<li style="font-size:0.75rem; color:var(--slide-muted-color);">내용 없음</li>'}</ul>
+                            </div>
+                        `;
+                    }
+                    html = `
+                        ${titleHeaderHtml}
+                        <div style="display:flex; gap:1rem; flex:1; width:100%; height:180px; align-items:stretch; margin-top:0.5rem;">
+                            ${colsHtml}
+                        </div>
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+                case 'BeforeAfter':
+                    const before = slide.before || {title: 'Before', content: []};
+                    const after = slide.after || {title: 'After', content: []};
+                    const bBullets = (before.content || []).map(b => `<li style="font-size:0.75rem; margin-bottom:0.2rem; color:#FCA5A5;">• ${b}</li>`).join('');
+                    const aBullets = (after.content || []).map(b => `<li style="font-size:0.75rem; margin-bottom:0.2rem; color:#A7F3D0;">• ${b}</li>`).join('');
+                    
+                    html = `
+                        ${titleHeaderHtml}
+                        <div style="display:flex; gap:1.25rem; flex:1; width:100%; height:180px; margin-top:0.5rem;">
+                            <div style="background:#334155; border:1px solid #475569; border-radius:8px; padding:0.75rem; flex:1; display:flex; flex-direction:column; gap:0.4rem; color:white;">
+                                <h4 style="font-size:1rem; font-weight:800; color:#F87171;">${before.title}</h4>
+                                <ul style="list-style:none; padding:0; margin:0;">${bBullets || '<li>내용 없음</li>'}</ul>
+                            </div>
+                            <div style="background:${themeState.primitive.primary}; border:1px solid ${themeState.primitive.secondary}; border-radius:8px; padding:0.75rem; flex:1; display:flex; flex-direction:column; gap:0.4rem; color:white;">
+                                <h4 style="font-size:1rem; font-weight:800; color:#34D399;">${after.title}</h4>
+                                <ul style="list-style:none; padding:0; margin:0;">${aBullets || '<li>내용 없음</li>'}</ul>
+                            </div>
+                        </div>
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+                case 'StepFlow':
+                    const steps = slide.steps || [];
+                    let stepsHtml = '';
+                    steps.forEach((step, i) => {
+                        const isPrimary = i === 0;
+                        const cardBg = isPrimary ? themeState.primitive.primary : (themeState.mode==='dark'?'#1E293B':'#F3F4F6');
+                        const cardText = isPrimary ? '#FFFFFF' : textDefault;
+                        const cardMuted = isPrimary ? 'rgba(255,255,255,0.75)' : textMuted;
+                        const borderC = isPrimary ? themeState.primitive.secondary : themeState.primitive.primary;
+
+                        stepsHtml += `
+                            <div style="background:${cardBg}; border:1.5px solid ${borderC}; border-radius:8px; padding:0.5rem; flex:1; display:flex; flex-direction:column; gap:0.25rem; color:${cardText};">
+                                <div style="font-size:0.65rem; font-weight:900; opacity:0.85;">0${i+1}</div>
+                                <h5 style="font-size:0.8rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${step.title}</h5>
+                                <p style="font-size:0.65rem; color:${cardMuted}; line-height:1.3; overflow:hidden;">${step.description || ''}</p>
+                            </div>
+                        `;
+                        // Arrow separator
+                        if (i < steps.length - 1) {
+                            stepsHtml += `
+                                <div style="display:flex; align-items:center; justify-content:center; color:${textMuted}; font-size:0.7rem; font-weight:bold; width:15px;">▶</div>
+                            `;
+                        }
+                    });
+                    html = `
+                        ${titleHeaderHtml}
+                        <div style="display:flex; gap:0.4rem; flex:1; width:100%; height:160px; align-items:stretch; margin-top:0.75rem;">
+                            ${stepsHtml || '<div style="color:var(--slide-muted-color); text-align:center; width:100%;">단계가 정의되지 않았습니다.</div>'}
+                        </div>
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+                case 'Donut':
+                    const donut = slide.donut || {center_text: 'Core', items: []};
+                    const dItems = donut.items || [];
+                    
+                    let leftItems = '';
+                    let rightItems = '';
+                    dItems.forEach((item, idx) => {
+                        const itemHtml = `
+                            <div style="margin-bottom:0.5rem; text-align:${idx%2===0?'right':'left'};">
+                                <div style="font-size:0.75rem; font-weight:800; color:${themeState.primitive.primary};">• ${item.title}</div>
+                                <div style="font-size:0.6rem; color:${textMuted};">${item.description || ''}</div>
+                            </div>
+                        `;
+                        if (idx % 2 === 0) leftItems += itemHtml;
+                        else rightItems += itemHtml;
+                    });
+
+                    html = `
+                        ${titleHeaderHtml}
+                        <div style="display:grid; grid-template-columns: 1.2fr 1fr 1.2fr; align-items:center; flex:1; width:100%; height:180px;">
+                            <div style="display:flex; flex-direction:column; justify-content:center;">${leftItems}</div>
+                            <div style="display:flex; justify-content:center; align-items:center; position:relative;">
+                                <div style="width:90px; height:90px; border-radius:50%; background:${themeState.primitive.primary}; border:4px solid ${themeState.primitive.secondary}; color:white; display:flex; justify-content:center; align-items:center; text-align:center; font-weight:800; font-size:0.8rem; box-shadow: 0 4px 10px rgba(0,0,0,0.25); padding:0.25rem; word-break:keep-all;">
+                                    ${donut.center_text}
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; justify-content:center;">${rightItems}</div>
+                        </div>
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+                case 'Quadrant':
+                    const qData = slide.quadrant || {};
+                    let qCellsHtml = '';
+                    ['q1', 'q2', 'q3', 'q4'].forEach((key, idx) => {
+                        const cell = qData[key] || {title: `사분면 ${idx+1}`, content: []};
+                        const bullets = (cell.content || []).map(b => `<div style="font-size:0.6rem; color:inherit;">• ${b}</div>`).join('');
+                        
+                        const qColors = [
+                            themeState.mode === 'light' ? '#F3F4F6' : '#1E293B',
+                            themeState.primitive.primary,
+                            themeState.primitive.secondary,
+                            themeState.mode === 'light' ? '#E5E7EB' : '#334155'
+                        ];
+                        const textC = idx === 1 || (idx === 2 && themeState.mode === 'dark') ? '#FFFFFF' : textDefault;
+
+                        qCellsHtml += `
+                            <div style="background:${qColors[idx]}; border-radius:6px; padding:0.5rem; display:flex; flex-direction:column; gap:0.25rem; color:${textC}; height:100%; border:1px solid rgba(0,0,0,0.05);">
+                                <div style="font-size:0.75rem; font-weight:800; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.15rem;">${cell.title}</div>
+                                <div style="overflow:hidden;">${bullets}</div>
+                            </div>
+                        `;
+                    });
+
+                    html = `
+                        ${titleHeaderHtml}
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap:0.5rem; flex:1; width:100%; height:180px; margin-top:0.25rem;">
+                            ${qCellsHtml}
+                        </div>
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+                case 'PositioningMap':
+                    const pts = slide.points || [];
+                    let pointsHtml = '';
+                    pts.forEach(pt => {
+                        // Coordinates normalization (-100 ~ 100 to 5% ~ 95% inside visual block)
+                        const leftPct = 50 + (pt.x / 2.2);
+                        const topPct = 50 - (pt.y / 2.2); // y-upwards is negative top positioning
+
+                        const color = pt.is_us ? themeState.primitive.primary : themeState.primitive.accent;
+                        const labelC = pt.is_us ? themeState.primitive.primary : textDefault;
+                        const dotSize = pt.is_us ? '12px' : '8px';
+
+                        pointsHtml += `
+                            <div class="map-point" style="left:${leftPct}%; top:${topPct}%; background:${color}; width:${dotSize}; height:${dotSize};"></div>
+                            <div class="map-point-label" style="left:${leftPct}%; top:${topPct}%; color:${labelC}; font-weight:${pt.is_us?'bold':'500'};">${pt.label}</div>
+                        `;
+                    });
+
+                    html = `
+                        ${titleHeaderHtml}
+                        <div class="positioning-map-area" style="border-color:${themeState.mode==='light'?'rgba(0,0,0,0.1)':'rgba(255,255,255,0.1)'};">
+                            <div class="map-line-x" style="background:${textMuted}33;"></div>
+                            <div class="map-line-y" style="background:${textMuted}33;"></div>
+                            
+                            <div class="map-axis-label" style="top:5%; left:52%; color:${textMuted};">+ Y</div>
+                            <div class="map-axis-label" style="bottom:5%; left:52%; color:${textMuted};">- Y</div>
+                            <div class="map-axis-label" style="right:5%; top:52%; color:${textMuted};">+ X</div>
+                            <div class="map-axis-label" style="left:5%; top:52%; color:${textMuted};">- X</div>
+                            
+                            ${pointsHtml}
+                        </div>
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+                case 'CoverWithImage':
+                    canvas.classList.add('coverwithimage');
+                    if (slide.image_path) {
+                        canvas.style.backgroundImage = `url('${slide.image_path}')`;
+                        canvas.style.backgroundSize = 'cover';
+                        canvas.style.backgroundPosition = 'center';
+                    } else {
+                        canvas.style.backgroundImage = `linear-gradient(135deg, ${themeState.primitive.primary}88, ${themeState.primitive.accent}88)`;
+                    }
+                    html = `
+                        <div class="overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.55); z-index: 1;"></div>
+                        <div class="content-wrapper" style="position: relative; z-index: 2; text-align:center; color:white !important; width:100%;">
+                            <h2 style="font-size:2.8rem; font-weight:800; line-height:1.25; margin-bottom:0.75rem; text-shadow:0 2px 8px rgba(0,0,0,0.5);">${slide.title || '이미지 표지'}</h2>
+                            <p style="font-size:1.25rem; font-weight:500; opacity:0.9; text-shadow:0 1px 4px rgba(0,0,0,0.5);">${slide.subtitle || '서브 타이틀'}</p>
+                        </div>
+                    `;
+                    break;
+                case 'TextAndImage':
+                    canvas.classList.add('textandimage');
+                    const tBullets = (slide.content || []).map(b => `<li style="font-size:0.75rem; color:${textDefault}">• ${b}</li>`).join('');
+                    let imgStyle = '';
+                    let placeholderText = '';
+                    if (slide.image_path) {
+                        imgStyle = `background-image: url('${slide.image_path}'); background-size: cover; background-position: center; border: none;`;
+                    } else {
+                        placeholderText = `
+                            <div class="image-placeholder" style="font-size:0.7rem; color:${textMuted}; text-align:center;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${themeState.primitive.primary}" stroke-width="2" style="margin-bottom:0.25rem;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                <div>[ 이미지 크롭 영역 ]</div>
+                            </div>
+                        `;
+                    }
+                    html = `
+                        <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:1.5rem; flex:1; width:100%; height:200px; align-items:stretch;">
+                            <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+                                <h2 style="font-size:1.8rem; font-weight:800; color:${textDefault}; border-bottom:2px solid ${themeState.mode==='light'?'#E2E8F0':'rgba(255,255,255,0.15)'}; padding-bottom:0.5rem;">${slide.title || '텍스트 및 이미지'}</h2>
+                                <ul style="list-style:none; padding:0; margin:0; flex:1; margin-top:0.5rem;">${tBullets || `<li style="color:${textMuted}">본문을 작성하세요.</li>`}</ul>
+                            </div>
+                            <div class="right-column" style="${imgStyle} background-color:rgba(0,0,0,0.03); border:1px dashed ${themeState.primitive.primary}55; border-radius:8px; display:flex; align-items:center; justify-content:center; height:100%;">
+                                ${placeholderText}
+                            </div>
+                        </div>
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+                case 'Chart':
+                    canvas.classList.add('chart');
+                    let chartHtml = '';
+                    if (slide.chart && slide.chart.categories && slide.chart.series) {
+                        let maxVal = 0;
+                        slide.chart.series.forEach(s => {
+                            (s.values || []).forEach(v => { if (v > maxVal) maxVal = v; });
+                        });
+                        if (maxVal === 0) maxVal = 100;
+                        
+                        const colors = [themeState.primitive.primary, themeState.primitive.secondary, themeState.primitive.accent, '#A7F3D0', '#FDE68A'];
+                        const legendItems = slide.chart.series.map((s, sIdx) => `
+                            <div class="legend-item" style="color: ${textDefault};">
+                                <span class="legend-color" style="background-color: ${colors[sIdx % colors.length]};"></span>
+                                ${s.name}
+                            </div>
+                        `).join('');
+
+                        const barGroups = slide.chart.categories.map((cat, catIdx) => {
+                            const bars = slide.chart.series.map((s, sIdx) => {
+                                const val = (s.values && s.values[catIdx] !== undefined) ? s.values[catIdx] : 0;
+                                const heightPercent = Math.min((val / maxVal) * 100, 100);
+                                const barColor = colors[sIdx % colors.length];
+                                return `<div class="chart-bar" style="height:${heightPercent}%; background-color:${barColor}; color:${textDefault}; width:16px;" data-value="${val}"></div>`;
+                            }).join('');
+                            return `<div class="chart-bar-group" style="display:flex; gap:2px; align-items:flex-end; height:100%;">${bars}</div>`;
+                        }).join('');
+
+                        const labels = slide.chart.categories.map(cat => `<span>${cat}</span>`).join('');
+
+                        chartHtml = `
+                            <div class="chart-container" style="display:flex; flex-direction:column; flex:1; width:100%;">
+                                <div class="chart-legend" style="display:flex; justify-content:center; gap:1.25rem; font-size:0.75rem; margin-bottom:0.5rem;">${legendItems}</div>
+                                <div class="chart-area" style="display:flex; align-items:flex-end; justify-content:space-around; height:110px; border-bottom:2px solid #E2E8F0; padding-bottom:0.25rem;">
+                                    ${barGroups}
+                                </div>
+                                <div class="chart-labels" style="display:flex; justify-content:space-around; margin-top:0.4rem; font-size:0.7rem; color:${textMuted};">
+                                    ${labels}
+                                </div>
+                            </div>
+                        `;
+                    }
+                    html = `
+                        ${titleHeaderHtml}
+                        ${chartHtml}
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+                case 'Closing':
+                    canvas.classList.add('closing');
+                    html = `
+                        <div style="z-index: 2; text-align:center;">
+                            <h2 style="font-size:3rem; font-weight:800; line-height:1.2; margin-bottom:0.5rem; color:${textDefault}">${slide.title || '감사합니다'}</h2>
+                            <p style="font-size:1.25rem; font-weight:600; color:${themeState.primitive.primary}">${slide.subtitle || 'Q&A'}</p>
+                        </div>
+                        <div class="slide-decor-bar"></div>
+                    `;
+                    break;
+            }
+
+            canvas.innerHTML = html;
+        }
+
+        // Import mechanics
+        function importDesignFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.slides)) {
+                        slidesState = parsed.slides;
+                        selectedSlideIndex = 0;
+                        renderSlideList();
+                        selectSlide(0);
+                        showToast('design.json 파일을 불러왔습니다.');
+                    }
+                } catch(err) {
+                    showToast('올바른 JSON 스펙 파일이 아닙니다.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Export design.json
+        function exportDesign() {
+            const data = { "slides": slidesState };
+            const jsonStr = JSON.stringify(data, null, 2);
+            triggerDownload(jsonStr, 'design.json');
+            showToast('design.json 파일이 내보내기 되었습니다.');
+        }
+
+        // Export theme.json
+        function exportTheme() {
+            const tokens = {
+                "color": {
+                    "primitive": {
+                        "brand-primary": { "$value": themeState.primitive.primary, "$type": "color" },
+                        "brand-secondary": { "$value": themeState.primitive.secondary, "$type": "color" },
+                        "brand-accent": { "$value": themeState.primitive.accent, "$type": "color" },
+                        "neutral-900": { "$value": themeState.primitive['neutral-900'], "$type": "color" },
+                        "neutral-0": { "$value": themeState.primitive['neutral-0'], "$type": "color" },
+                        "neutral-slate": { "$value": themeState.primitive['neutral-slate'], "$type": "color" }
+                    },
+                    "semantic": {
+                        "light": {
+                            "bg-default": { "$value": "{color.primitive.neutral-0}" },
+                            "text-default": { "$value": "{color.primitive.neutral-900}" },
+                            "text-muted": { "$value": "{color.primitive.neutral-slate}" },
+                            "brand-primary": { "$value": "{color.primitive.brand-primary}" },
+                            "brand-secondary": { "$value": "{color.primitive.brand-secondary}" },
+                            "brand-accent": { "$value": "{color.primitive.brand-accent}" }
+                        },
+                        "dark": {
+                            "bg-default": { "$value": "{color.primitive.neutral-900}" },
+                            "text-default": { "$value": "{color.primitive.neutral-0}" },
+                            "text-muted": { "$value": "{color.primitive.neutral-slate}" },
+                            "brand-primary": { "$value": "{color.primitive.brand-primary}" },
+                            "brand-secondary": { "$value": "{color.primitive.brand-secondary}" },
+                            "brand-accent": { "$value": "{color.primitive.brand-accent}" }
+                        }
+                    }
+                },
+                "mode": themeState.mode
+            };
+            const jsonStr = JSON.stringify(tokens, null, 2);
+            triggerDownload(jsonStr, 'theme.json');
+            showToast('theme.json 파일이 내보내기 되었습니다.');
+        }
+
+        function triggerDownload(content, filename) {
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(content);
+            const link = document.createElement('a');
+            link.setAttribute('href', dataUri);
+            link.setAttribute('download', filename);
+            link.click();
+        }
+
+        function copyCommand() {
+            const cmd = document.getElementById('command-text').textContent;
+            navigator.clipboard.writeText(cmd).then(() => {
+                showToast('빌드 명령어가 복사되었습니다.');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "slides": [
+    {
+      "archetype": "Cover",
+      "title": "2024년 시장 분석 보고서",
+      "subtitle": "AI 기반 PPT 자동화 파이프라인"
+    },
+    {
+      "archetype": "TitleBody",
+      "title": "핵심 기대 효과",
+      "content": [
+        "AI 에이전트의 기획 및 디자인 과정 일원화",
+        "JSON 기반 선언적 구조를 통한 오류 최소화",
+        "카탈로그 기반의 일관된 시각적 컴포넌트 재사용"
+      ]
+    },
+    {
+      "archetype": "Chart",
+      "title": "분기별 업무 자동화 도입률 추이",
+      "chart": {
+        "type": "COLUMN",
+        "categories": [
+          "1분기",
+          "2분기",
+          "3분기",
+          "4분기"
+        ],
+        "series": [
+          {
+            "name": "도입률(%)",
+            "values": [
+              15.5,
+              22.0,
+              45.3,
+              78.9
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "archetype": "Closing",
+      "title": "Thank You / Q&A"
+    }
+  ]
+}

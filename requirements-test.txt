@@ -1,0 +1,3 @@
+# Phase 4 - Testing dependencies
+pytest>=7.4.0
+httpx>=0.24.0
